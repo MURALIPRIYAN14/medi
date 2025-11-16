@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>MediCloud – Smart 3D Healthcare Platform</title>
+
+<!-- Bootstrap & FontAwesome (same as before) -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+<style>
+/* -----------------------
+   GLOBAL & THEME
+   ----------------------- */
+:root{
+  --bg-1: #071024;
+  --bg-2: #081226;
+  --card: rgba(255,255,255,0.04);
+  --glass: rgba(255,255,255,0.03);
+  --accent: #00d4ff;
+  --accent-2: #00a8ff;
+  --muted: rgba(255,255,255,0.65);
+  --glass-border: rgba(255,255,255,0.06);
+  --glass-glow: 0 8px 30px rgba(0,160,255,0.07);
+  font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+}
+
+/* page background */
+html,body{
+  height:100%;
+  margin:0;
+  background: radial-gradient(1200px 700px at 10% 10%, rgba(0,164,255,0.06), transparent 8%),
+              radial-gradient(900px 500px at 90% 90%, rgba(0,120,255,0.04), transparent 10%),
+              linear-gradient(180deg, var(--bg-1), var(--bg-2));
+  color:#e6eef8;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+
+/* container layout similar to screenshot */
+.app-shell {
+  display: grid;
+  grid-template-columns: 300px 1fr 420px;
+  gap: 24px;
+  padding: 28px;
+  min-height: calc(100vh - 48px);
+  box-sizing: border-box;
+}
+
+/* header (top-right small links) */
+.top-header {
+  position: absolute;
+  right: 24px;
+  top: 14px;
+  color: rgba(255,255,255,0.6);
+  font-size: 14px;
+  z-index: 50;
+}
+.top-header a { color: rgba(255,255,255,0.55); margin-left: 18px; text-decoration:none; }
+.top-header a:hover { color:var(--accent); }
+
+/* GLASS SIDEBAR */
+.sidebar {
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  padding: 22px;
+  box-shadow: var(--glass-glow);
+  backdrop-filter: blur(8px) saturate(120%);
+  height: calc(100vh - 84px);
+  overflow:auto;
+}
+
+/* heading + role choose */
+.brand {
+  display:flex; align-items:center; gap:12px; margin-bottom:18px;
+}
+.brand .logo {
+  width:42px; height:42px; border-radius:10px;
+  background: linear-gradient(135deg,var(--accent),var(--accent-2));
+  display:flex; align-items:center; justify-content:center; font-weight:700;
+  color:#042035; box-shadow: 0 6px 18px rgba(0,160,255,0.12);
+}
+.brand h4 { margin:0; font-weight:700; color:#dff6ff; }
+
+/* role buttons */
+.role-list { margin-top:8px; display:flex; flex-direction:column; gap:10px; }
+.role-btn {
+  display:flex; align-items:center; gap:10px; padding:10px 12px;
+  border-radius:10px; background:transparent; border:1px solid transparent;
+  color:var(--muted); cursor:pointer; transition:all .18s;
+}
+.role-btn i { width:28px; text-align:center; color:var(--accent); font-size:16px; }
+.role-btn:hover { transform:translateY(-3px); color:#eaffff; }
+.role-btn.active {
+  background: linear-gradient(90deg, rgba(0,212,255,0.06), rgba(0,168,255,0.04));
+  border:1px solid rgba(0,160,255,0.14);
+  color:#eaffff;
+  box-shadow: 0 8px 30px rgba(0,160,255,0.05) inset;
+}
+
+/* doctor list mini */
+.doctor-card {
+  margin-top:18px;
+  border-radius:8px; padding:12px; background: linear-gradient(180deg, rgba(255,255,255,0.01), transparent);
+  border:1px solid rgba(255,255,255,0.02);
+}
+.doctor-list li { list-style:none; padding:8px 0; border-bottom:1px dashed rgba(255,255,255,0.02); }
+.doctor-list h6 { margin:0; font-size:15px; color:#e6f9ff; }
+.doctor-list small { color: rgba(255,255,255,0.45); display:block; margin-top:4px; }
+
+/* left quick actions */
+.quick-actions { display:flex; flex-direction:column; gap:10px; margin-top:16px; }
+.btn-ghost {
+  background:transparent; border:1px solid rgba(255,255,255,0.04); padding:8px 12px; border-radius:8px;
+  color:var(--muted); cursor:pointer;
+}
+.btn-ghost.primary {
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  color:#052533; border:none; box-shadow: 0 8px 24px rgba(0,160,255,0.12);
+}
+
+/* MAIN CARD (center) */
+.main {
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  border-radius:12px;
+  padding:22px;
+  border:1px solid var(--glass-border);
+  box-shadow: var(--glass-glow);
+  height: calc(100vh - 84px);
+  overflow:auto;
+}
+
+/* hero text */
+.hero {
+  display:flex; justify-content:space-between; align-items:flex-start; gap:20px;
+}
+.hero h2 { margin:0; font-size:20px; color:#e9fbff; }
+.hero p { margin:6px 0 0 0; color:rgba(255,255,255,0.55); font-size:13px; max-width:700px; }
+
+/* cards/blocks inside main */
+.block {
+  margin-top:16px; display:flex; gap:16px; flex-wrap:wrap;
+}
+.block .card {
+  background: transparent; border:1px solid rgba(255,255,255,0.03); border-radius:10px;
+  padding:14px; flex:1; min-width:220px;
+}
+
+/* form elements (book appointment) */
+.form-control, .form-select {
+  background: rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.04); color:#e6f9ff;
+  padding:10px; border-radius:8px;
+}
+.form-control::placeholder { color:rgba(255,255,255,0.35); }
+
+/* 3D live model column (right) */
+.side-right {
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  border:1px solid var(--glass-border);
+  border-radius:12px; padding:18px; box-shadow: var(--glass-glow); height: calc(100vh - 84px);
+  overflow:auto;
+}
+
+/* 3D canvas container */
+.model-wrap { display:flex; flex-direction:column; align-items:center; gap:10px; margin-top:8px; }
+#live3d { width:260px; height:260px; border-radius:10px; background: linear-gradient(180deg, rgba(0,0,0,0.06), rgba(0,0,0,0.03)); border:1px solid rgba(255,255,255,0.02); }
+
+/* AI chat mini in side-right */
+.ai-mini {
+  margin-top:12px; position:relative;
+}
+.ai-box {
+  height:220px; border-radius:8px; padding:10px; background: linear-gradient(180deg, rgba(0,0,0,0.18), rgba(255,255,255,0.02));
+  border:1px solid rgba(255,255,255,0.03); overflow:auto;
+}
+.ai-input { display:flex; gap:8px; margin-top:8px; }
+.ai-input input { flex:1; border-radius:8px; padding:10px; background: rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.03); color:#e6f9ff; }
+
+/* small badges */
+.badge-up { background: linear-gradient(90deg,#00ffa6,#00a8ff); color:#012; padding:6px 10px; border-radius:999px; font-weight:600; }
+
+/* appointments list */
+.app-list { margin-top:12px; }
+.app-item { padding:10px; border-radius:8px; background: linear-gradient(180deg, rgba(0,160,255,0.03), rgba(0,0,0,0.02)); border:1px solid rgba(255,255,255,0.02); margin-bottom:8px; }
+
+/* patient summary block */
+.summary { color:rgba(255,255,255,0.8); font-size:13px; }
+
+/* footer credit small (bottom) */
+.footer-credit {
+  position:fixed; left:12px; bottom:12px; background: rgba(255,255,255,0.02);
+  border-radius:8px; padding:8px 12px; border:1px solid rgba(255,255,255,0.02); color:rgba(255,255,255,0.55);
+  font-size:13px;
+}
+
+/* AUTH CARD OVERLAY (dark login panel centered on top of shell when not logged in) */
+.auth-overlay {
+  position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); z-index:60;
+  width:900px; max-width:95vw; border-radius:14px; overflow:hidden;
+  display:flex; box-shadow: 0 40px 120px rgba(0,0,0,0.6);
+  background: linear-gradient(180deg, rgba(10,18,28,0.95), rgba(7,12,20,0.92));
+  border:1px solid rgba(255,255,255,0.03);
+}
+
+/* left side of auth */
+.auth-left {
+  width:42%; padding:36px; color:#dff6ff; background: linear-gradient(180deg, rgba(0,44,70,0.18), rgba(0,32,50,0.12));
+  display:flex; flex-direction:column; align-items:center; gap:10px;
+}
+.auth-left h2{ margin:0; font-size:22px; }
+.auth-left p{ color:rgba(255,255,255,0.75); font-size:14px; text-align:center; }
+
+/* right side auth form */
+.auth-right {
+  width:58%; padding:36px; background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  display:flex; flex-direction:column; gap:10px;
+}
+.auth-input {
+  background: rgba(255,255,255,0.02); color:#e6f9ff; padding:12px; border-radius:8px; border:1px solid rgba(255,255,255,0.03);
+}
+.auth-btn {
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  color:#052533; border:none; padding:10px; border-radius:12px; font-weight:700; cursor:pointer; margin-top:8px;
+}
+.role-btn { border-radius:10px; padding:8px 10px; }
+
+/* small helper text */
+.helper { font-size:12px; color:rgba(255,255,255,0.45); margin-top:6px; }
+
+/* LOADER INTRO overlay */
+.loader-overlay {
+  position: fixed; inset:0; z-index:80; display:flex; align-items:center; justify-content:center;
+  background:linear-gradient(180deg, rgba(2,6,12,0.94), rgba(2,6,12,0.96));
+  transition: opacity .5s ease;
+}
+.loader-card {
+  width:520px; height:360px; border-radius:14px; display:flex; gap:18px; align-items:center;
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  border:1px solid rgba(255,255,255,0.04); padding:18px;
+  box-shadow: 0 20px 80px rgba(0,0,0,0.6);
+}
+.loader-left { flex:1; color: #dff6ff; padding:10px; }
+.loader-left h3 { margin:0 0 6px 0; }
+.loader-left p { margin:0; opacity:0.8; }
+.loader-canvas-wrap { width:260px; height:260px; display:flex; align-items:center; justify-content:center; }
+
+/* small utilities */
+.hidden { display:none !important; }
+.small { font-size:12px; color:rgba(255,255,255,0.55); }
+
+/* responsive */
+@media (max-width:1120px) {
+  .app-shell { grid-template-columns: 1fr; padding:18px; }
+  .sidebar, .side-right { height:auto; }
+  .auth-overlay { width:92vw; }
+  .loader-card { width:92vw; height:300px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Top header -->
+<div class="top-header">
+  <span style="font-weight:700;">MediCloud</span>
+  <a href="#">Overview</a>
+  <a href="#">Features</a>
+  <a href="#">Docs</a>
+</div>
+
+<!-- LOADER INTRO: shows for a few seconds on first load -->
+<div id="loaderOverlay" class="loader-overlay" role="dialog" aria-hidden="false">
+  <div class="loader-card">
+    <div class="loader-left">
+      <h3>MediCloud</h3>
+      <p>Next-gen 3D healthcare, real-time & AI-powered. Loading secure environment and 3D visual assets...</p>
+      <div style="margin-top:16px;">
+        <div class="small">Initializing modules</div>
+        <div style="height:8px; background:rgba(255,255,255,0.04); border-radius:6px; overflow:hidden; margin-top:8px;">
+          <div id="bootBar" style="height:100%; width:0%; background:linear-gradient(90deg,var(--accent),var(--accent-2));"></div>
+        </div>
+      </div>
+      <div class="small" style="margin-top:12px;">Tip: Sign up or login to access patient triage & 3D interactive models</div>
+    </div>
+    <div class="loader-canvas-wrap">
+      <canvas id="loader3D" width="260" height="260" style="border-radius:10px;"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH overlay (login/signup) - initially visible until login; hidden after login -->
+<div id="authOverlay" class="auth-overlay" aria-hidden="false" style="display:flex;">
+  <div class="auth-left">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <div style="width:54px; height:54px; border-radius:12px; background:linear-gradient(90deg,var(--accent),var(--accent-2)); display:flex; align-items:center; justify-content:center; font-weight:800; color:#031516; font-size:20px;">MC</div>
+      <div>
+        <h2>Welcome Back!</h2>
+        <div class="helper">Sign in to access appointments, 3D models & AI assistant.</div>
+      </div>
+    </div>
+
+    <div style="margin-top:18px; display:flex; gap:8px;">
+      <button class="btn-ghost" onclick="switchToLogin()">SIGN IN</button>
+      <button class="btn-ghost primary" onclick="switchToLogin()">SIGN UP</button>
+    </div>
+
+    <div class="doctor-card" style="margin-top:auto; width:100%;">
+      <div style="font-weight:700; margin-bottom:8px;">Presented by: <span style="color:var(--accent);">Team – MediCloud</span></div>
+      <div class="small">🎓 23MID0210 – BHARATHRAJ M | 🎓 23MID0297 – BALAJI S | 🎓 23MID0435 – MURALIPRIYAN R</div>
+      <div class="small" style="margin-top:8px;">Guided by: <strong>Dr. DEVIPRIYA A</strong></div>
+    </div>
+  </div>
+
+  <div class="auth-right">
+    <h3 id="authTitle">Create Account</h3>
+    <div class="small">Choose Role</div>
+    <div id="roleSelect" style="display:flex; gap:8px; margin-top:8px;">
+      <button class="role-btn" onclick="selectRole('Patient')"><i class="fa-solid fa-user"></i> Patient</button>
+      <button class="role-btn" onclick="selectRole('Doctor')"><i class="fa-solid fa-user-md"></i> Doctor</button>
+      <button class="role-btn" onclick="selectRole('Admin')"><i class="fa-solid fa-shield-halved"></i> Admin</button>
+    </div>
+
+    <input id="nameInput" class="auth-input" placeholder="Name" style="margin-top:12px;" />
+    <input id="emailInput" class="auth-input" placeholder="Email" style="margin-top:8px;" />
+    <input id="passwordInput" type="password" class="auth-input" placeholder="Password" style="margin-top:8px;" />
+    <div class="helper">Password must include uppercase, lowercase, number & special char (min 6)</div>
+    <button class="auth-btn" onclick="handleAuth()" id="authActionBtn" style="margin-top:12px;">SIGN UP</button>
+
+    <div style="display:flex; gap:10px; margin-top:12px;">
+      <button class="btn-ghost" onclick="document.getElementById('nameInput').value='Demo User';document.getElementById('emailInput').value='demo@medicloud.test';document.getElementById('passwordInput').value='Demo@123'">Fill Demo</button>
+      <button class="btn-ghost" onclick="toggleLoader(true); setTimeout(()=>toggleLoader(false),800)">Preview 3D</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP SHELL: main 3-column layout -->
+<div class="app-shell" style="opacity:1;">
+
+  <!-- LEFT: roles / doctors / quick actions -->
+  <div class="sidebar">
+    <div class="brand">
+      <div class="logo">MC</div>
+      <div>
+        <h4>MediCloud</h4>
+        <div class="small">Smart 3D Healthcare Platform</div>
+      </div>
+    </div>
+
+    <div class="small">Choose Role</div>
+    <div class="role-list" style="margin-top:8px;">
+      <button class="role-btn active" onclick="selectRole('Patient')"><i class="fa-solid fa-user"></i> Patient</button>
+      <button class="role-btn" onclick="selectRole('Doctor')"><i class="fa-solid fa-user-md"></i> Doctor</button>
+      <button class="role-btn" onclick="selectRole('Admin')"><i class="fa-solid fa-shield-halved"></i> Admin</button>
+    </div>
+
+    <div class="doctor-card" style="margin-top:16px;">
+      <div style="font-weight:700; color:#e6fbff;">Available Doctors</div>
+      <ul class="doctor-list" style="padding-left:0; margin-top:8px;">
+        <li>
+          <h6>Dr. Arjun Kumar</h6>
+          <small>Cardiologist · 12 yrs exp · Rating 4.7 · Mon-Fri</small>
+        </li>
+        <li>
+          <h6>Dr. Priya Menon</h6>
+          <small>General Physician · 9 yrs exp · Rating 4.6 · Tue-Thu</small>
+        </li>
+        <li>
+          <h6>Dr. S. Raghavan</h6>
+          <small>Neurologist · 15 yrs exp · Rating 4.8 · Mon/Wed</small>
+        </li>
+      </ul>
+    </div>
+
+    <div style="margin-top:12px;">
+      <div style="font-weight:700; color:#e6fbff; margin-bottom:8px;">Quick Actions</div>
+      <div class="quick-actions">
+        <button class="btn-ghost primary" onclick="toggleAIChat()">Open AI Assistant</button>
+        <button class="btn-ghost" onclick="alert('Teleconsult demo started')">Start Teleconsult (demo)</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CENTER: main dashboard -->
+  <div class="main">
+    <div class="hero">
+      <div>
+        <h2>Next-gen 3D Healthcare, realtime & AI powered</h2>
+        <p>Color-coded clinical workflows, live notifications, teleconsultation and an on-device AI assistant to summarise visits and triage symptoms.</p>
+      </div>
+      <div style="text-align:right;">
+        <div class="small">Signed in as</div>
+        <div style="font-weight:700; color:#cfffff;" id="roleDisplay">-</div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="card" style="min-width:360px; max-width:640px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div style="font-weight:700;">Book Appointment</div>
+          <div class="small">Select doctor</div>
+        </div>
+        <div style="margin-top:12px;">
+          <select id="doctorSelect" class="form-select mb-2">
+            <option>Dr. Priya Menon - General Physician</option>
+            <option>Dr. Arjun Kumar - Cardiologist</option>
+            <option>Dr. S. Raghavan - Neurologist</option>
+          </select>
+          <div style="display:flex; gap:8px;">
+            <input id="dateSelect" type="date" class="form-control" />
+            <input id="timeSelect" type="time" class="form-control" />
+          </div>
+          <div style="display:flex; gap:10px; margin-top:10px;">
+            <button class="btn-ghost primary" onclick="bookAppointment()">Book Appointment</button>
+            <button class="btn-ghost" onclick="quickTriage()">Quick Triage (AI)</button>
+          </div>
+
+          <div class="app-list" id="appointmentsList" style="margin-top:12px;">
+            <div class="small">No appointments yet.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div style="font-weight:700;">Patient Summary</div>
+          <div class="badge-up">Triage</div>
+        </div>
+        <div style="margin-top:10px;">
+          <div class="summary" id="triageText">Triage Suggestion: mild viral illness. Rest, hydrate, and monitor symptoms.</div>
+          <div style="margin-top:8px; display:flex; gap:8px;">
+            <button class="btn-ghost">Export Visit</button>
+            <button class="btn-ghost">Create Prescription</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT: 3D model and AI -->
+  <div class="side-right">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div style="font-weight:700;">3D Interactive — Live Model</div>
+      <div class="small">Rotate / Zoom</div>
+    </div>
+
+    <div class="model-wrap">
+      <canvas id="live3d" width="260" height="260"></canvas>
+      <div class="small">MediCloud AI</div>
+    </div>
+
+    <div class="ai-mini">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div style="font-weight:700;">MediCloud AI</div>
+        <button class="btn-ghost" onclick="toggleAIChat()">Close</button>
+      </div>
+
+      <div class="ai-box" id="chatMessages" style="margin-top:8px;">
+        <div><strong>AI:</strong> Hello! How can I help with your health today?</div>
+      </div>
+
+      <div class="ai-input">
+        <input id="chatInput" placeholder="Describe symptoms or ask clinical questions..." />
+        <button class="btn-ghost primary" onclick="sendChat()">Send</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- floating AI chat (small window) -->
+<div class="ai-chat" id="aiChatBox" style="position:fixed; right:18px; bottom:18px; width:360px; display:none; z-index:1200;">
+  <div style="background:linear-gradient(90deg,var(--accent),var(--accent-2)); color:#032; padding:10px; border-radius:10px 10px 0 0;">
+    🤖 MediCloud AI
+    <button style="float:right;" class="btn-ghost" onclick="toggleAIChat()">✖</button>
+  </div>
+  <div style="background:linear-gradient(180deg, rgba(0,0,0,0.16), rgba(255,255,255,0.02)); border:1px solid rgba(255,255,255,0.03); padding:12px; height:320px; overflow:auto;" id="chatBoxMessages">
+    <div><strong>AI:</strong> Hello! How can I help with your health today?</div>
+  </div>
+  <div style="display:flex; gap:8px; padding:10px; background:rgba(0,0,0,0.06); border-radius:0 0 10px 10px;">
+    <input id="chatBoxInput" class="form-control" placeholder="Type your message..." />
+    <button class="btn-ghost primary" onclick="sendChatBox()">Send</button>
+  </div>
+</div>
+
+<!-- footer credit -->
+<div class="footer-credit">
+  Presented by: <strong>Team – MediCloud</strong> | 🎓 23MID0210 – BHARATHRAJ M | 🎓 23MID0297 – BALAJI S
+</div>
+
+<!-- -----------------------
+     JavaScript: preserved logic with modern UI
+     ----------------------- -->
+<script>
+/* -----------------------
+   STATE
+   ----------------------- */
+let selectedRole = "Patient";
+let isLogin = false;
+
+/* Keep same elements IDs / functions as before but wired to new UI */
+function switchToLogin() {
+  isLogin = !isLogin;
+  document.getElementById("authTitle").innerText = isLogin ? "Sign In" : "Create Account";
+  document.getElementById("authActionBtn").innerText = isLogin ? "LOGIN" : "SIGN UP";
+}
+
+/* role selection (works for auth overlay and left sidebar buttons) */
+function selectRole(role) {
+  selectedRole = role;
+  // update overlay role buttons
+  document.querySelectorAll('.auth-right .role-btn').forEach(b=>b.classList.remove('active'));
+  // update left sidebar role buttons
+  document.querySelectorAll('.role-list .role-btn').forEach(b=>b.classList.remove('active'));
+  // mark active in both places
+  Array.from(document.querySelectorAll('.role-btn')).forEach(b=> {
+    if (b.textContent.trim().toLowerCase().includes(role.toLowerCase())) b.classList.add('active');
+  });
+  // display role
+  document.getElementById('roleDisplay').innerText = role;
+}
+
+/* validations same as your previous request */
+function handleAuth() {
+  const name = document.getElementById("nameInput").value.trim();
+  const email = document.getElementById("emailInput").value.trim();
+  const pass = document.getElementById("passwordInput").value.trim();
+
+  const nameRegex = /^[A-Za-z ]+$/;
+  const passwordRegex = /^(?=.[a-z])(?=.[A-Z])(?=.\d)(?=.[!@#$%^&])[A-Za-z\d!@#$%^&]{6,}$/;
+
+  if (!email || !pass || (!isLogin && !name)) {
+    return alert("Please fill all fields!");
+  }
+
+  if (!isLogin) {
+    if (!nameRegex.test(name)) {
+      return alert("Name should contain letters only.");
+    }
+    if (!passwordRegex.test(pass)) {
+      return alert("Password must have at least one uppercase, one lowercase, one number, one special character, and be at least 6 characters long.");
+    }
+  }
+
+  const users = JSON.parse(localStorage.getItem("mediUsers") || "[]");
+  if (!isLogin) {
+    // Signup
+    if (users.some(u => u.email === email)) {
+      return alert("Email already registered. Please login.");
+    }
+    users.push({ name, email, pass, role: selectedRole });
+    localStorage.setItem("mediUsers", JSON.stringify(users));
+    alert("Signup successful! You can now login.");
+    switchToLogin();
+  } else {
+    // Login
+    const user = users.find(u => u.email === email && u.pass === pass);
+    if (!user) return alert("Invalid credentials!");
+    // hide auth overlay and show dashboard (we preserve original elements)
+    document.getElementById("authOverlay").style.display = "none";
+    document.getElementById("roleDisplay").innerText = user.role;
+    // optionally close loader
+    toggleLoader(false);
+  }
+}
+
+/* logout restores overlay */
+function logout() {
+  document.getElementById("authOverlay").style.display = "flex";
+  // clear some displays
+}
+
+/* appointment booking */
+function bookAppointment() {
+  const doc = document.getElementById("doctorSelect").value;
+  const date = document.getElementById("dateSelect").value;
+  const time = document.getElementById("timeSelect").value;
+  if (!date || !time) return alert("Select date and time!");
+  const div = document.createElement('div');
+  div.className = 'app-item';
+  div.innerHTML = <div style="font-weight:700;">${doc}</div><div class="small">${date} at ${time}</div>;
+  const list = document.getElementById('appointmentsList');
+  // if first "no appointments yet." remove it
+  if (list.querySelector('.small') && list.querySelector('.small').textContent.includes('No appointments')) {
+    list.innerHTML = '';
+  }
+  list.prepend(div);
+}
+
+/* quick triage sim (updates triageText) */
+function quickTriage() {
+  document.getElementById('triageText').innerText = 'Triage Suggestion: probable mild viral illness. Recommend rest, hydration, symptomatic treatment. If chest pain or breathing difficulty, escalate to emergency.';
+}
+
+/* AI chat small functions */
+function toggleAIChat() {
+  const box = document.getElementById('aiChatBox');
+  if (!box) return;
+  box.style.display = box.style.display === 'none' || box.style.display === '' ? 'block' : 'none';
+}
+
+function sendChat() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+  const box = document.getElementById('chatMessages');
+  box.innerHTML += <div><strong>You:</strong> ${text}</div>;
+  input.value = '';
+  // simple AI reply
+  setTimeout(() => {
+    const replies = [
+      "Stay hydrated and get some rest.",
+      "Monitor your symptoms closely.",
+      "If pain persists, consult a doctor.",
+      "Please schedule a check-up soon."
+    ];
+    const reply = replies[Math.floor(Math.random() * replies.length)];
+    box.innerHTML += <div><strong>AI:</strong> ${reply}</div>;
+    box.scrollTop = box.scrollHeight;
+    // also add to floating chat
+    const fb = document.getElementById('chatBoxMessages');
+    if (fb) fb.innerHTML += <div><strong>AI:</strong> ${reply}</div>;
+  }, 800);
+}
+
+function sendChatBox() {
+  const input = document.getElementById('chatBoxInput');
+  const text = input.value.trim();
+  if (!text) return;
+  const box = document.getElementById('chatBoxMessages');
+  box.innerHTML += <div><strong>You:</strong> ${text}</div>;
+  input.value = '';
+  setTimeout(() => {
+    const reply = "Thanks — please consider booking an appointment if symptoms persist.";
+    box.innerHTML += <div><strong>AI:</strong> ${reply}</div>;
+    box.scrollTop = box.scrollHeight;
+  }, 600);
+}
+
+/* preserve older dummy3D rotating circle but replace with more modern knot */
+function initLive3D() {
+  const c = document.getElementById('live3d');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const w = c.width, h = c.height;
+  let t = 0;
+  function draw() {
+    ctx.clearRect(0,0,w,h);
+    // draw glossy 3D-like torus knot imitation using layered strokes
+    const cx = w/2, cy = h/2;
+    for (let i=0;i<40;i++){
+      const a = (i/40)*Math.PI*2 + t*0.8;
+      const r = 60 + 18*Math.sin(t + i*0.2);
+      const x = cx + r*Math.cos(a)*Math.cos(t*0.6);
+      const y = cy + r*Math.sin(a)*Math.cos(t*0.4);
+      const size = 10 + 6*Math.sin(i*0.3 + t);
+      const grad = ctx.createRadialGradient(x-size,y-size,2,x,y,size*1.5);
+      grad.addColorStop(0, rgba(0,220,255,${0.9 - i*0.015}));
+      grad.addColorStop(1, rgba(0,90,140,0.06));
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(x,y,size*0.7,0,Math.PI*2); ctx.fill();
+    }
+    t += 0.015;
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+/* Loader overlay 3D canvas (rotating knot + boot bar) */
+function initLoader3D() {
+  const c = document.getElementById('loader3D');
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  let ang = 0;
+  function draw() {
+    ctx.clearRect(0,0,W,H);
+    const cx=W/2, cy=H/2;
+    // background subtle glow
+    const g = ctx.createRadialGradient(cx,cy,10,cx,cy,220);
+    g.addColorStop(0, 'rgba(0,200,255,0.06)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0,0,W,H);
+
+    // draw rotating tubular shape (approximation)
+    for (let i=0;i<120;i++){
+      const theta = (i/120)*Math.PI*2;
+      // torus param
+      const R = 70, r = 18;
+      const x3 = (R + r*Math.cos(3*theta + ang))*Math.cos(2*theta + ang*0.7);
+      const y3 = (R + r*Math.cos(3*theta + ang))*Math.sin(2*theta + ang*0.7);
+      const z3 = r*Math.sin(3*theta + ang);
+      // perspective
+      const scale = 1 + (z3/120);
+      const x = cx + x3*scale;
+      const y = cy + y3*scale*0.6;
+      const size = 4 + 4*( (z3+ r)/ (2*r) );
+      const alpha = 0.6 * (0.4 + (z3 + r)/(2*r));
+      ctx.beginPath();
+      ctx.fillStyle = rgba(0,180,255,${alpha});
+      ctx.arc(x,y,size,0,Math.PI*2);
+      ctx.fill();
+    }
+    ang += 0.02;
+    requestAnimationFrame(draw);
+  }
+  draw();
+
+  // fake boot progress
+  let p = 0;
+  const bar = document.getElementById('bootBar');
+  const steps = setInterval(()=>{
+    p += Math.random()*6 + 3;
+    if (p>=100) { p=100; clearInterval(steps); setTimeout(()=>hideLoader(),600); }
+    bar.style.width = p + '%';
+  },160);
+}
+
+/* hide loader overlay */
+function hideLoader(){
+  const overlay = document.getElementById('loaderOverlay');
+  overlay.style.opacity = 0;
+  overlay.style.pointerEvents = 'none';
+  setTimeout(()=>overlay.style.display='none',600);
+}
+
+/* show loader overlay (if needed) */
+function toggleLoader(show) {
+  const overlay = document.getElementById('loaderOverlay');
+  if (show) {
+    overlay.style.display = 'flex';
+    overlay.style.opacity = 1;
+    overlay.style.pointerEvents = 'auto';
+  } else {
+    hideLoader();
+  }
+}
+
+/* page initialization */
+window.addEventListener('load', () => {
+  // set initial role appearance
+  selectRole('Patient');
+
+  // run loader 3D then hide (simulate load)
+  initLoader3D();
+  // after a short preset time, hide automatically (but bootBar logic hides when 100)
+  setTimeout(()=>{ /* keep handled by loader script */ }, 1200);
+
+  // init live 3D model on right column
+  initLive3D();
+
+  // keep auth overlay visible until login (default)
+  document.getElementById('authOverlay').style.display = 'flex';
+});
+
+/* responsive: recalc if canvas dimensions change - optional small handler */
+window.addEventListener('resize', ()=> {
+  const c = document.getElementById('live3d');
+  if (c) { /* no change needed for current simple 2d effect */ }
+});
+</script>
+
+</body>
+</html>
